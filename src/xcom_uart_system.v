@@ -24,7 +24,7 @@ module xcom_uart_system (
     wire [3:0] engine_start;
 
     xcom_uart_receiver #(
-        .CLKS_PER_BIT(868)
+        .CLKS_PER_BIT(217)
     ) uart_receiver (
         .clk(clk),
         .rst_n(rst_n),

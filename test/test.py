@@ -2,7 +2,7 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import Timer, ClockCycles
 
-UART_BIT_TIME_NS = 86800
+UART_BIT_TIME_NS = 8680
 
 
 async def uart_send_bit(dut, bit):
@@ -30,7 +30,7 @@ async def test_xcom_uart_quad_core(dut):
     dut._log.info("XCOM GATE LEVEL TEST START")
 
     cocotb.start_soon(
-        Clock(dut.clk, 100, unit="ns").start()
+        Clock(dut.clk, 40, unit="ns").start()
     )
 
     dut.ena.value = 1
