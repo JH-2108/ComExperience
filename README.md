@@ -38,6 +38,7 @@ XCOM contains four independent execution engines
 |Engine 1| Executes its own programmed instruction sequence|
 |Engine 2| Executes its own programmed instruction sequence|
 |Engine 3| Executes its own programmed instruction sequence|
+
 Each of the engine basically executes their programmed instructions
 
 Each engine has:
