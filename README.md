@@ -146,6 +146,34 @@ The verification process includes:
 
 The end to end UART test verifies that all four engines execute their programmed sequences and produce the expected GPIO output. 
 
+## FPGA Hardware validation 
+XCOM processor was successfully ported to the Icepi Zero FPGA (Lattice ECP5 LFE5U-25). 
+
+[Icepi Zero Github Repository](https://github.com/cheyao/icepi-zero)
+
+### Hardware Configuration 
+* FPGA: Icepi Zero (LFE5U-25)
+* Clock: 50MHz
+* UART: 115200 baud, 8N1
+* UART receiver clock divider: 434 cycles per bit
+* Processor cores: 4
+
+### Hardware test results
+|Test| Expected result| Actual result| Status|
+|---|---|---|---|
+|FPGA heartbeat| LED blinks| LED 4 blinking| PASS|
+|Individual core execution| Corresponding halted LED turns ON| Verified on all four cores| PASS|
+|Four core execution| LEDs 0-3 turn ON| All four LEDs ON| PASS|
+|GPIO[0] SET| HIGH (~3.3V)| 3.33V| PASS|
+|GPIO[0] CLR| LOW (~0V)| 0.00V| PASS|
+
+### GPIO Output verification
+Physical voltage measurements were taken between GPIO[0] and board GND using a multimeter 
+* SET GPIO[0] successfully drove the pin HIGH to 3.33V.
+* CLR GPIO[0] successfully drove the pin LOW to 0V.
+
+These tests confirm that XCOM instructions execute correctly and control a physical FPGA GPIO pin. 
+
 ## Expected test results 
 The end to end UART system test verifies:
 * All four engines halt after execution
