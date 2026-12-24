@@ -1,0 +1,18 @@
+# Compiled simulation outputs
+compiled/
+*.vvp
+*.vcd
+*.fst
+
+# Cocotb outputs
+test/.venv/
+test/sim_build/
+test/__pycache__/
+test/results.xml
+
+# Python cache
+__pycache__/
+*.pyc
+
+
+

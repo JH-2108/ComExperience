@@ -81,6 +81,20 @@ async def test_xcom_uart_quad_core(dut):
     assert int(dut.uio_oe.value) == 0xFF, (
         f"GPIO output enables incorrect: {dut.uio_oe.value}"
     )
+
+    internal_gpio = int(dut.user_project.gpio_out.value)
+    internal_oe = int(dut.user_project.gpio_oe.value)
+
+    assert internal_gpio == 0x88442211, (
+        f"All-engine GPIO output incorrect: 0x{internal_gpio:08X}"
+    )
+
+    assert internal_oe == 0xFFFFFFFF, (
+        f"All-engine GPIO output enables incorrect: 0x{internal_oe:08X}"
+    )
+    dut._log.info("PASS: Engine 2 internal GPIO = 0x44")
+    dut._log.info("PASS: Engine 3 internal GPIO = 0x88")
+    dut._log.info("PASS: All four engines verified internally")
     dut._log.info("PASS: Engine 0 GPIO = 0x11")
     dut._log.info("PASS: Engine 1 GPIO = 0x22")
     dut._log.info("PASS: GPIO output enables asserted")
