@@ -1,33 +1,27 @@
 # XCOM Quad Core programmable protocol engine 
-A four engine, 16 bit programmable CPU implemented in Verilog for Tiny Tapeout and the Jane Street ASIC competition. 
+A four engine, 16-bit programmable processor implemented in Verilog for Tiny Tapeout and the Jane Street ASIC competition.
 
-XCOM is a compact, multi-engine programmable processor designed to execute user defined instruction sequences and interact with external hardware through it's GPIO pins. It features four independent CPU engines, UART based instruction loading, parallel execution, and a custom instruction set. 
+XCOM is a compact multi-engine programmable processor designed to execute user-defined instruction sequences and interact with external hardware through GPIO. It features four independent CPU engines, UART-based instruction loading, parallel execution, and a custom instruction set.
 
-Rather than implementing a fixed  hardware protocol, XCOM provides programmable execution engines that can be configured through software loaded instruction programs. 
+Rather than implementing a fixed-function protocol controller, XCOM provides programmable execution engines that can be configured by loading instruction programs over UART, allowing hardware behavior to be changed without redesigning the processor.
 
 ## Features 
-* Four independent 16 bit CPU engines
-* Custom instruction set architecture
-* UART based instruction programming
-* Parallel execution across the four engines
-* GPIO input and output pins
-* GPIO output enable control
-* Individual engine start and global start commands
-* Synthesizable Verilog RTL
-* Cocotb based verification
-* Gate level simulation report
-* Tiny Tapeout physical implementation
+* Four independent 16 bit programmable CPU engines 
+* Custom instruction set for protocol control and GPIO operations 
+* UART based instruction loading without rebuilding the hardware 
+* Individual engine execution or simultaneous mutli engine launch 
+* Separate instruction memory and execution state for each engine 
+* Parallel GPIO output, input, and output enable control 
+* SPI transmit, receive, and full-duplex functionality implemented and verified in RTL.
+* Tiny Tapeout compatible Verilog implementation.
+* RTL simulation, gate level functional verification, and FPGA hardware testing. 
 
 ## Architecture 
-XCOM consists of a UART programming interface connected to a quad engine processor 
+XCOM consists of a UART receiver and instruction programmer connected to four independent CPU engines. 
 
-UART RX -> UART Receiver -> UART programmer -> 1 of the four engines -> GPIO interface
+Each engine contains its own instruction memory, registers, program counter, and execution control. Instructions can be loaded into individual engines over UART, then executed independently or launched together. 
 
-Each engine maintains its own instruction memory and executions state.
-
-The UART programmer writes instructions into the selected engine's instruction memory. Once programmed, the engines can execute independently or begin execution together through a global start command. 
-
-The processor uses a custom 16 bit instruction set with operations for data movement, arithmetic, logic, GPIO interaction, branching, waiting and execution control. 
+The engines interact with external hardware through a shared internal GPIO interface, with input, output, and output-enable signals managed by the processor architecture.
 
 ## CPU Engines 
 XCOM contains four independent execution engines
@@ -39,7 +33,7 @@ XCOM contains four independent execution engines
 |Engine 2| Executes its own programmed instruction sequence|
 |Engine 3| Executes its own programmed instruction sequence|
 
-Each of the engine basically executes their programmed instructions
+Each engine independently executes its own loaded instruction sequence.
 
 Each engine has:
 * An instruction memory containing 32 instruction words
@@ -47,11 +41,10 @@ Each engine has:
 * Its own program counter
 * Independent execution control
 * GPIO access through the processor interface
-The engines are designed to execute separate instruction programs concurrently.
+The four engines can execute separate instruction programs in parallel, enabling multiple programmable control tasks to run concurrently.
 
 ## Instruction set architecture
-XCOM implements a custom instruction set 
-|Instruction|Description|
+XCOM implements a custom instruction set for programmable control flow, data manipulation, and GPIO interaction. The following table summarizes the documented instruction mnemonics.|Instruction|Description|
 |---|---|
 |NOP| No operation|
 |LDI| Load an immediate value|
@@ -70,17 +63,17 @@ XCOM implements a custom instruction set
 
 The instruction set is designed to provide compact programmable control over GPIO and execution flow.
 
-Exact instruction encodings and operands formats are defined by the processor RTL.
+Instruction encodings, operand layouts, and execution semantics are defined in the processor RTL.
 
 ## UART Programming interface
 XCOM uses an UART receiver to accept instructions and execution commands from an external controller.
 
-The UART interface uses:
+The UART programming interface uses the following serial format:
 * 8 data bits
 * Least significant bit first transmission
 * One start bit
 * One stop bit
-* 115200 baud at the nominal 10 MHz clock configuration
+* 115200 baud nominal operation with a clock-dependent configurable receiver divider
 * A programmable receiver clock divider for different system clock targets
 
 ## Programming commands
@@ -106,11 +99,12 @@ XCOM provides a 32 bit internal GPIO interface
 
 |Signal| Function|
 |---|---|
-|ui[0]| UART RX|
-|ui[1:7]| GPIO input bits 1 to 7|
-|uo[0:7]| GPIO input bits 0 to 7|
-|uio[0:7]| GPIO input / output bits 8 to 15|
-|uio_oe[0:7]| GPIO output enable signals|
+|ui_in[0]| UART RX|
+|ui_in[7:1]| GPIO input bits 1 to 7|
+|uo_out[7:0]| GPIO input bits 0 to 7|
+|uio_in[7:0]| GPIO input bits 8 to 15|
+|uio_out[7:0]|GPIO output bits 8 to 15|
+|uio_oe[7:0]|Output enable signals for GPIO bits 8 to 15| 
 
 The remaining internal GPIO input bits are tied low in the Tiny Tapeout wrapper.
 
@@ -130,25 +124,32 @@ The current implementation configuration:
 |UART baud rate| 115200|
 |CPU engines| 4|
 
-The physical implementation has successfully completed GDS generation, gate-level testing, precheck and documentation checks for the current revision. 
+The current revision has successfully completed GDS generation, gate-level functional testing, physical-design checks, and TinyTapeout precheck and documentation validation. 
 
 ## Verification
-XCOM is verified using a combination of RTL simulation, Cocotb tests, and gate-level simulation
 
-The verification process includes:
-* UART instruction programming
-* Instruction memory loading
-* Starting all four engines
-* Execution of programmed instruction sequences
-* GPIO output verification
-* GPIO output enable verification
-* Gate level simulation using the synthesized netlist
+XCOM has been verified through RTL simulation, gate-level functional testing, and FPGA hardware validation.
 
-The end to end UART test verifies that all four engines execute their programmed sequences and produce the expected GPIO output. 
+The verification suite covers:
+
+- Instruction execution and program control flow
+- UART instruction programming and memory loading
+- UART timing tolerance and invalid-frame recovery
+- Exhaustive testing of all 256 UART byte values
+- Randomized UART streams and continuous reception
+- Execution of all four engines
+- GPIO output and output-enable behavior
+- SPI transmission, reception, and full-duplex operation
+
+The design also completed the TinyTapeout physical-design flow, including GDS generation, DRC, LVS, and timing checks.
+
+Simulation and physical-design verification validate the digital implementation and layout flow; they do not constitute testing on fabricated ASIC silicon. 
 
 ## FPGA Hardware validation 
-XCOM processor was successfully ported to the Icepi Zero FPGA (Lattice ECP5 LFE5U-25). 
 
+XCOM was deployed and tested on an Icepi Zero FPGA board using an ECP5 LFE5U-25 FPGA.
+
+Hardware tests included LED output control, execution across the four CPU engines, and GPIO voltage validation. GPIO output behavior was verified on the physical FPGA board, demonstrating that the processor can execute programmed instructions and control external signals.
 [Icepi Zero Github Repository](https://github.com/cheyao/icepi-zero)
 
 ### Hardware Configuration 
@@ -162,10 +163,10 @@ XCOM processor was successfully ported to the Icepi Zero FPGA (Lattice ECP5 LFE5
 |Test| Expected result| Actual result| Status|
 |---|---|---|---|
 |FPGA heartbeat| LED blinks| LED 4 blinking| PASS|
-|Individual core execution| Corresponding halted LED turns ON| Verified on all four cores| PASS|
-|Four core execution| LEDs 0-3 turn ON| All four LEDs ON| PASS|
+|Indiviaul engine execution|Corresponding engine indicator activates| Verified on all four engines| PASS|
+|Four engine execution| Engine indicators 0 to 3 activate| All four LEDs on| PASS|
 |GPIO[0] SET| HIGH (~3.3V)| 3.33V| PASS|
-|GPIO[0] CLR| LOW (~0V)| 0.00V| PASS|
+|GPIO[0] CLR| LOW(~0V)| 0V| PASS|
 
 ### GPIO Output verification
 Physical voltage measurements were taken between GPIO[0] and board GND using a multimeter 
@@ -176,11 +177,11 @@ These tests confirm that XCOM instructions execute correctly and control a physi
 
 ## Expected test results 
 The end to end UART system test verifies:
-* All four engines halt after execution
-* GPIO output equals 0x88442211
-* GPIO output enable bits are asserted
+* All four engines complete their programmed sequences and halt
+* The internal 32 bit GPIO output matches the expected value 0x88442211
+* The GPIO output enable signals match the expected configuration
 
-The Tiny Tapeout gate level test checks the extremely exposed GPIO outputs and output enable signals.
+The Tiny Tapeout gate level test separately verifies the externally exposed GPIO output and output enable signals through the generated netlist. 
 
 ## Running RTL Simulations
 The project can be simulated using Icarus Verilog 
@@ -212,8 +213,4 @@ The design aims to provide:
 * Parallel programmable control
 * A foundation for experimenting with hardware protocol emulation
 
-The architecture is intended to make hardware behaviour programmable through instruction sequences rather than requiring a new fixed function hardware implementation for every experiment
-
-## Credits 
-
-
+XCOM aims to make hardware control behavior programmable through instruction sequences, reducing the need to design a new fixed-function hardware controller for every protocol or experiment.
